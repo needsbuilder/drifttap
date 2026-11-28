@@ -2,7 +2,7 @@
   "name": "drifttap",
   "private": true,
   "version": "0.1.0",
-  "description": "DriftTap: one-tap drift rebalance and position guard for Even Realities G2 (Binance Spot Testnet)",
+  "description": "DriftTap: two-tap drift rebalance and position guard for Even Realities G2 (Binance Spot Testnet)",
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix app install",
     "dev:server": "npm --prefix server run dev",

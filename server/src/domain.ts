@@ -327,6 +327,10 @@ export function planRebalance(input: {
     maxAfter = Math.max(maxAfter, Math.abs(weight - row.targetPct));
   }
 
+  // Once the projected drift is inside the band, a further tap would only answer
+  // "in band", so the ticket must not promise more steps.
+  if (orders.length > 0 && maxAfter <= settings.driftThresholdPct) stepsRemaining = 0;
+
   return {
     orders,
     capUsd,

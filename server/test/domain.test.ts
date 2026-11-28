@@ -126,6 +126,17 @@ describe("planRebalance", () => {
     expect(r.maxDriftAfter).toBeLessThan(0.5);
   });
 
+  it("promises no further taps once the projected drift is inside the band", () => {
+    // The demo account on 2026-11-29: BTC 58.2% / ETH 27.7% / USDT 14.1% of about $71k, cap $5,000.
+    // One capped tap brings max drift from 8.2 to about 1.2 points, inside the 5 point band.
+    const s = settings({ capUsd: 5000 });
+    const r = plan(s, [bal("BTC", 0.6953), bal("ETH", 11.95), bal("USDT", 10000)]);
+    expect(r.orders.length).toBeGreaterThan(0);
+    expect(r.maxDriftAfter).toBeLessThanOrEqual(s.driftThresholdPct);
+    expect(r.stepsRemaining).toBe(0);
+    expect(r.capped).toBe(false);
+  });
+
   it("returns no orders when in band", () => {
     const r = plan(settings(), [bal("BTC", 0.5), bal("ETH", 10.9422), bal("USDT", 11880)]);
     expect(r.orders).toEqual([]);

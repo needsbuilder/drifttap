@@ -253,7 +253,7 @@ export function renderGuardTicket(ticket: GuardTicket, now: number): Frame {
     drawText(c, refText, refX, ly + 37, 2, LV.mid);
   }
 
-  const note = ticket.capped ? `CAPPED AT ${fmtUsd(ticket.estUsd)}` : "FULL REMAINDER";
+  const note = ticket.capped ? "CAPPED BY ORDER CAP" : "FULL REMAINDER";
   drawText(c, `${note}  STOP LIMIT ${fmtPrice(ticket.stopLimitPrice)}`, 0, 158, 2, LV.mid);
   drawActionStrip(c, "TAP AGAIN TO PLACE");
 

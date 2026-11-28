@@ -28,6 +28,8 @@ F_BRAND = font(34, 700)
 F_LABEL = font(22, 400)
 F_SUB = font(34, 500)
 F_CARD = font(50, 600)
+F_STATE = font(42, 500)
+F_NOTE = font(22, 400)
 F_CARD_SMALL = font(28, 500)
 F_END = font(84, 700)
 
@@ -61,16 +63,16 @@ def vo_len(k):
 
 # Shots: (vo id, layout, [(src_start_ms, src_end_ms), ...], extra seconds after the voice)
 SHOTS = [
-    ("01", "live", [(3200, 12000)], 0.8),
-    ("02", "card", [], 1.0),
-    ("03", "connect", [(46300, 55500), (149300, 153200), (171800, 186500)], 1.0),
+    ("01", "hook", [(186500, 195500)], 0.6),
+    ("02", "statement", [(195500, 209000)], 1.0),
+    ("03", "connect", [(49000, 55500), (149300, 153200), (171800, 186500)], 1.0),
     ("04", "live", [(209500, 217900)], 0.6),
     ("05", "live", [(217900, 234500)], 1.2),
     ("06", "live", [(246500, 262500)], 1.0),
     ("07a", "live", [(296800, 314500), (331200, 336200)], 1.5),
-    ("07b", "live", [(338600, 356500)], 5.5),
-    ("08", "live", [(375000, 396800)], 6.5),
-    ("09", "end", [(406500, 416500)], 1.5),
+    ("07b", "live", [(338600, 356500)], 2.5),
+    ("08", "live", [(375000, 396800)], 3.0),
+    ("09", "end", [(406500, 416500)], 2.5),
 ]
 
 
@@ -116,7 +118,7 @@ def tg_panel(t, w):
 
 def phone_panel(t, w):
     im = WV.at(t).copy()
-    if t < 177500:  # the API key field shows plain text until Connect: blur it
+    if t < 176450:  # the API key field shows plain text until the page switches to Connected: blur it
         box = (60, 402, 560, 456)
         im.paste(im.crop(box).filter(ImageFilter.GaussianBlur(9)), box[:2])
     return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
@@ -151,13 +153,25 @@ def frame(shot, local):
     d = ImageDraw.Draw(c)
     st = src_time(shot, local)
     lay = shot["layout"]
-    if lay == "card":
+    if lay == "hook":
+        # Cold open: the glance itself, glasses only and large.
+        d.text((60, 36), "DriftTap", font=F_BRAND, fill=INK)
+        right = "Even Realities G2, live on the Even Hub simulator"
+        d.text((W - 60 - d.textlength(right, font=F_LABEL), 44), right, font=F_LABEL, fill=GREY)
+        d.line([(60, 92), (W - 60, 92)], fill=RULE)
+        hud = hud_panel(st, 2.0)
+        boxed(c, hud, ((W - hud.width) // 2, 150))
+        subtitles(d, VO_TEXT[shot["vid"]], 790)
+        return c
+    if lay == "statement":
+        hud = hud_panel(st, 1.25)
+        boxed(c, hud, ((W - hud.width) // 2, 70))
         head = "What it does that built-in Even AI cannot"
-        d.text(((W - d.textlength(head, font=F_CARD_SMALL)) / 2, 250), head, font=F_CARD_SMALL, fill=GREY)
-        y = 330
-        for ln in textwrap.wrap(VO_TEXT["02"], 52):
-            d.text(((W - d.textlength(ln, font=F_CARD)) / 2, y), ln, font=F_CARD, fill=INK)
-            y += 72
+        d.text(((W - d.textlength(head, font=F_CARD_SMALL)) / 2, 470), head, font=F_CARD_SMALL, fill=GREY)
+        y = 525
+        for ln in textwrap.wrap(VO_TEXT["02"], 64):
+            d.text(((W - d.textlength(ln, font=F_STATE)) / 2, y), ln, font=F_STATE, fill=INK)
+            y += 60
         return c
     top_bar(d, shot)
     if lay == "connect":
@@ -174,6 +188,9 @@ def frame(shot, local):
     label(d, (956, 130), "Telegram")
     boxed(c, tg_panel(st, 904), (956, 166))
     subtitles(d, VO_TEXT[shot["vid"]], 790)
+    if shot["vid"] == "04":
+        note = "Cut: right after linking, /cap 5000 was sent in Telegram (visible above)."
+        d.text((60, 1010), note, font=F_NOTE, fill=GREY)
     if lay == "end" and local > shot["dur"] - 5.5:
         a = min(1.0, (local - (shot["dur"] - 5.5)) / 0.6)
         over = Image.new("RGB", (W, H), BG)
@@ -221,10 +238,10 @@ def main():
         inputs += ["-i", os.path.join(ROOT, "vo", f"vo-{s['vid']}.mp3")]
         ms = round((s["start"] + 0.4) * 1000)
         filters.append(f"[{k + 1}:a]adelay={ms}|{ms}[a{k}]")
-    mix = "".join(f"[a{k}]" for k in range(len(tl))) + f"amix=inputs={len(tl)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[aout]"
+    mix = "".join(f"[a{k}]" for k in range(len(tl))) + f"amix=inputs={len(tl)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad[aout]"
     final = os.path.join(OUT, "drifttap-demo.mp4")
     subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-i", video, *inputs, "-filter_complex", ";".join(filters) + ";" + mix,
-                           "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", final])
+                           "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{n / FPS:.3f}", final])
     print("wrote", final)
 
 

@@ -2,7 +2,7 @@
 
 DriftTap is an Even Realities G2 app that shows how far your exchange portfolio has drifted from the target weights you set, and lets you act on it with two taps. You glance up and see each asset's current weight against its target and one number for the worst drift. If it is outside your band, one tap asks the backend for a ticket (the exact orders, sizes and prices), and a second tap sends it to Binance Spot Testnet. A second screen does the same for protection: one tap previews a stop and take-profit OCO sized by your rule, the next tap places it. After the one-time pairing the phone stays in your pocket, and there is nothing to dictate: you never speak or type an order, because the server computes every symbol, quantity and price from rules you set once in Telegram. Input is taps and scrolls only; DriftTap has no voice input. Every execution also lands in your Telegram chat as a receipt with buttons, including a Panic Cancel All.
 
-**Demo video (2:11):** [watch drifttap-demo.mp4](https://cdn.jsdelivr.net/gh/needsbuilder/drifttap@6703fa7/docs/media/drifttap-demo.mp4) (also in the [v0.1.0 release](https://github.com/needsbuilder/drifttap/releases/tag/v0.1.0)), a live take on the simulator with the real Binance Spot Testnet and a real Telegram chat. Runbook: [docs/DEMO.md](docs/DEMO.md).
+**Demo video (2:06):** [watch drifttap-demo.mp4](https://cdn.jsdelivr.net/gh/needsbuilder/drifttap@6703fa7/docs/media/drifttap-demo.mp4) (also in the [v0.1.0 release](https://github.com/needsbuilder/drifttap/releases/tag/v0.1.0)), a live take on the simulator with the real Binance Spot Testnet and a real Telegram chat. Runbook: [docs/DEMO.md](docs/DEMO.md). The release also carries `drifttap.ehpk` (a simulator build that talks to a backend on `http://localhost:3102`; see `app/README.md` to point it at a hosted HTTPS backend).
 
 **What it does that built-in Even AI cannot:** Built-in Even AI can only read out public market prices, whereas DriftTap connects to your real exchange balances, calculates rule-based rebalance and protective OCO tickets with hard safety caps, executes them on Binance Spot Testnet in two taps, and syncs live receipts and panic controls to Telegram.
 
@@ -118,8 +118,8 @@ Three main screens: DRIFT, GUARD, ORDERS.
 | Guard | Same | Sends a guard preview with Confirm and Dismiss |
 | Confirm | Under a preview | Executes that ticket. Buttons are removed first, and a second press answers "Already handled or expired" |
 | Dismiss | Under a preview | Discards the ticket, nothing is sent |
-| Panic Cancel All | Same | Cancels every open order of the account right away. Cancelling is the safe direction, so it has no second step |
-| Refresh | Same | Fresh status: a status message is rewritten in place, under a receipt or alert the status comes as a new message |
+| Panic Cancel All | Under status, receipts, alerts and the `/guard` and `/cap` replies | Cancels every open order of the account right away. Cancelling is the safe direction, so it has no second step |
+| Refresh | Same as Panic Cancel All | Fresh status: a status message is rewritten in place, under a receipt or alert the status comes as a new message |
 
 Defaults for a new account: targets BTC 50 / ETH 30 / USDT 20, guard stop 2% and take 4%, cap $2,000 per order, drift band 5 percentage points. The drift band has no command yet. Changing targets, guard rule or cap revokes any ticket previewed under the old values. The bot only works in a private chat; a command sent in a group gets a one-line pointer back to the private chat.
 

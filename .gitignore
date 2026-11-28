@@ -12,3 +12,4 @@ demo/*
 !demo/tgsend.sh
 !demo/vo/
 demo/vo/*.mp3
+AGENTS.md
