@@ -2,6 +2,8 @@
 
 DriftTap is an Even Realities G2 app that shows how far your exchange portfolio has drifted from the target weights you set, and lets you act on it with two taps. You glance up and see each asset's current weight against its target and one number for the worst drift. If it is outside your band, one tap asks the backend for a ticket (the exact orders, sizes and prices), and a second tap sends it to Binance Spot Testnet. A second screen does the same for protection: one tap previews a stop and take-profit OCO sized by your rule, the next tap places it. After the one-time pairing the phone stays in your pocket, and there is nothing to dictate: you never speak or type an order, because the server computes every symbol, quantity and price from rules you set once in Telegram. Input is taps and scrolls only; DriftTap has no voice input. Every execution also lands in your Telegram chat as a receipt with buttons, including a Panic Cancel All.
 
+**Demo video (2:11):** [drifttap-demo.mp4](https://github.com/needsbuilder/drifttap/releases/download/v0.1.0/drifttap-demo.mp4), a live take on the simulator with the real Binance Spot Testnet and a real Telegram chat. Runbook: [docs/DEMO.md](docs/DEMO.md).
+
 **What it does that built-in Even AI cannot:** Built-in Even AI can only read out public market prices, whereas DriftTap connects to your real exchange balances, calculates rule-based rebalance and protective OCO tickets with hard safety caps, executes them on Binance Spot Testnet in two taps, and syncs live receipts and panic controls to Telegram.
 
 ## Tracks
@@ -246,7 +248,6 @@ More detail on the glasses side (display model, input handling, deploying agains
 
 - **Simulator only.** Everything was built and verified on `evenhub-simulator` 0.9.5. No real G2 hardware was used.
 - **No hosted backend.** The backend runs on your machine. The `.ehpk` from `npm run pack` is a simulator build that calls `http://localhost:3102` and whitelists only that origin, so it cannot link an account on a real phone. For a device, host `server/` behind HTTPS, set that origin in `app/deploy.config.json` and pack again.
-- **Telegram buttons were not pressed by hand yet.** A real chat has sent `/start`, received a pairing code, been paired, and received receipts for real testnet executions (ids in [docs/E2E.md](docs/E2E.md)). The inline buttons (Rebalance or Guard with Confirm, Panic Cancel All, Refresh) are covered by unit tests against a scripted Bot API (`server/test/telegram.test.ts`) but were not pressed in the Telegram app before this commit.
 - **The cap applies per order, so a large drift takes several taps.** The ticket shows the estimated number of further steps. In the recorded run one tap moved the worst drift from 25.2 to about 22.4 points at the default $2,000 cap.
 - **Market sells are sized in base quantity** at the latest price, so the proceeds of one sell can pass the cap by that order's slippage. Only buys have an exchange-enforced spend limit.
 - **5 open OCOs per symbol.** The exchange limit (`MAX_NUM_ALGO_ORDERS`, 5 for BTCUSDT on the testnet) means five guard taps cover about $10,000 of one asset at the default cap. Beyond that the position stays "unprotected" and the preview says so. Raise the cap (up to $5,000) or use a smaller account.

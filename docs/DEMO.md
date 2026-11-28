@@ -1,5 +1,18 @@
 # DriftTap demo runbook
 
+## How the submitted video was made
+
+The video in the v0.1.0 release is one live take, recorded on 2026-11-29 KST. Three
+sources were captured at the same time with timestamps: the glasses framebuffer and
+the phone page through the simulator automation API, and the Telegram desktop window
+with `screencapture -l`. The take was then cut and composed into 1920x1080; parts
+where the clock had to run (glasses polling, the watcher interval) are sped up, and
+the video says so on screen ("Sped up 1.8x"). The API key field is blurred; the
+secret field is masked by the page itself. The voiceover is AI generated with
+ElevenLabs (`eleven_v4`). Every order, receipt and alert in it is real testnet
+activity (ids in `docs/E2E.md`).
+
+
 Target length 2:40 (hard limit 3:00). Everything on screen is live: the Even Hub
 simulator, the real backend, the real Binance Spot Testnet and a real Telegram chat.
 AI voiceover is fine; the run itself must be real.

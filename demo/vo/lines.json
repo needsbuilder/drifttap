@@ -1,0 +1,42 @@
+[
+ [
+  "01",
+  "I keep a simple rule for my crypto. Half Bitcoin, thirty percent Ether, twenty percent cash. Then the market moves while I'm away from my desk."
+ ],
+ [
+  "02",
+  "Built-in Even AI can only read out public market prices, whereas DriftTap connects to your real exchange balances, calculates rule-based rebalance and protective OCO tickets with hard safety caps, executes them on Binance Spot Testnet in two taps, and syncs live receipts and panic controls to Telegram."
+ ],
+ [
+  "03",
+  "Setup takes a minute. I send start to the DriftTap bot and get a pairing code. On the phone page, I enter the code and a Binance testnet key. The key goes to the backend once, and never lives on the glasses. Now the glasses are linked."
+ ],
+ [
+  "04",
+  "One glance. Bitcoin is well above its fifty percent target, and Ether is below. This is real balance data from my exchange account."
+ ],
+ [
+  "05",
+  "One tap builds the ticket on the server. Exact sizes, rounded to the exchange's lot rules, and every order under my cap. Nothing is sent yet. A second tap sends it. Filled on Binance testnet, and the receipt is already in Telegram."
+ ],
+ [
+  "06",
+  "Next screen: positions without a protective order. One tap prepares a stop-loss and take-profit pair from my rule, minus two and plus four percent. The second tap places it on the exchange."
+ ],
+ [
+  "07a",
+  "Rules live in Telegram. When I change my targets, the glasses update by themselves. The backend keeps watching, even with the app closed, and alerts me in Telegram."
+ ],
+ [
+  "07b",
+  "I widen the guard to three and six percent, and the guard screen follows."
+ ],
+ [
+  "08",
+  "And if anything feels wrong, one button in Telegram cancels every open order on the account."
+ ],
+ [
+  "09",
+  "DriftTap. Glance, tap, tap. Testnet only, hard caps, single-use tickets, and no predictions. It only applies the rules you set."
+ ]
+]

@@ -77,7 +77,7 @@ curl -X POST localhost:3102/api/unpair -H "$A"
 | Unlinked glasses screen and phone form, real bot name | pass | `e2e/14`, `e2e/15` |
 | Linked session with the backend down | pass | glasses `e2e/16` (tap to retry), phone `e2e/17` (message, Retry, Unlink) |
 | `POST /api/unpair` | pass | 200, then 401 on the old token, store has 0 users and 0 sessions |
-| Telegram `/start`, pairing and receipt delivery in a real chat | pass (after the main run) | see "Telegram" below; inline buttons pressed by hand not yet confirmed |
+| Telegram `/start`, pairing, receipts, commands and inline buttons in a real chat | pass (after the main run) | see "Telegram" below |
 
 ## Real order ids (this run)
 
@@ -176,11 +176,23 @@ Glasses and phone:
   and stored only the session token. The simulator was then started with that
   token and showed the DRIFT screen with live data.
 
-Still not confirmed by looking at the Telegram app itself: how the receipt and
-alert messages render, and pressing the inline buttons (Rebalance or Guard with
-Confirm, Panic Cancel All, Refresh) by hand. Those paths are covered by
-`server/test/telegram.test.ts` (41 tests against a scripted Bot API that also
-validates the HTML of every message).
+Inline buttons and commands, pressed by hand in the Telegram app (2026-11-29):
+
+- Rebalance under a drift alert: preview with Confirm and Dismiss. Confirm pressed
+  twice in a row: one execution only (REBALANCE via TELEGRAM, ids 18753436 and
+  12945716), the preview message turned into "Rebalance: confirmed. Receipt below."
+- `/cap 5000`, `/status`, `/guard 3 6`, `/target BTC 45 ETH 35 USDT 20`, `/unlink`
+  and `/start` (new pairing code after unlink): all answered as documented.
+- Panic Cancel All: "CANCELLED 4 open orders" (18749341, 18749342, 18749573,
+  18749574), and in the demo take "CANCELLED 2" (18755386, 18755387).
+- Watcher drift alerts arrived on their own after rule changes (05:18 and 05:20 KST).
+
+Demo take (`docs/DEMO.md`): on-camera pairing through the phone page in the
+simulator, then rebalance from the glasses (ids 18755349, 12946991), guard OCO
+#639551 (orders 18755386, 18755387), rule changes from Telegram, and Panic Cancel All.
+
+Guard preview followed by Dismiss was not pressed by hand; it is covered by
+`server/test/telegram.test.ts`.
 
 ### Main run
 

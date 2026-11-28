@@ -6,3 +6,9 @@ dist
 *.ehpk
 data/
 .DS_Store
+demo/*
+!demo/edit.py
+!demo/rec.mjs
+!demo/tgsend.sh
+!demo/vo/
+demo/vo/*.mp3
