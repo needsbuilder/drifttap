@@ -24,11 +24,15 @@ npm run simulate    # evenhub-simulator http://localhost:5174 --automation-port 
 
 | Script | What it does |
 | --- | --- |
-| `npm test` | vitest: raster, widgets, screens, PNG encoder, display driver, store flows |
+| `npm test` | vitest, 74 tests in 8 files: raster, widgets, screens, PNG encoder, display driver, input mapping, number formatting, store flows |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run build` | typecheck + Vite build into `dist/` |
 | `npm run pack` | sync whitelist, build, `evenhub pack app.json dist -o drifttap.ehpk` |
 | `npm run shots` | drive every screen through the simulator and save `../docs/screens/*.png` |
+| `npm run e2e` | drive the simulator against the real backend and save `../docs/e2e/*.png` (places real testnet orders, needs `DRIFTTAP_TOKEN`) |
+| `npm run demo` | paced demo driver: scrolls and taps in the simulator with pauses for recording (places real testnet orders, needs `DRIFTTAP_TOKEN`; options in the header of `scripts/demo.mjs`) |
+| `npm run capture -- <dir>` | save the simulator glasses framebuffer as numbered PNGs, optionally an mp4 through ffmpeg (options in the header of `scripts/capture.mjs`) |
+| `npm run manifest` | write the `app.json` network whitelist from `deploy.config.json` |
 
 `npm run shots` needs a freshly launched simulator on
 `http://localhost:5174/?token=mock-token` and the mock backend (`MOCK_URL` if it
@@ -61,9 +65,12 @@ src/render/screens.ts    pure View -> Frame layouts
 src/render/png.ts        greyscale PNG encoder for image containers
 src/glasses/display.ts   fixed page layout, in-place text and tile updates
 src/glasses/evenPort.ts  Even Hub SDK bridge
+src/glasses/events.ts    raw Even Hub event -> tap / double tap / scroll / menu
 src/glasses/browserPort.ts  canvas fallback for plain browsers
 src/phone/               phone-side setup page
 mock/server.mjs          in-memory backend with the same routes
+scripts/                 e2e, demo, capture, shots, sync-manifest (lib/sim.mjs: simulator automation helpers)
+tests/                   vitest
 ```
 
 ## Display model
@@ -83,6 +90,6 @@ pixels changed are re-sent, one at a time.
   screen. While a preview is loading it abandons that preview.
 - Every request has a timeout (10 s reads, 40 s writes), so the glasses never
   stay on PREVIEWING... or SENDING... forever.
-- Scroll: DRIFT, GUARD, ORDERS.
+- Scroll: DRIFT, GUARD, ORDERS (wraps around).
 - Context menu: Refresh, Cancel all orders, Unlink account (both destructive
   items still ask for a second tap).

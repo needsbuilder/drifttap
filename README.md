@@ -1,6 +1,6 @@
 # DriftTap
 
-DriftTap is an Even Realities G2 app that shows how far your exchange portfolio has drifted from the target weights you set, and lets you act on it with two taps. You glance up and see each asset's current weight against its target and one number for the worst drift. If it is outside your band, one tap asks the backend for a ticket (the exact orders, sizes and prices), and a second tap sends it to Binance Spot Testnet. A second screen does the same for protection: one tap previews a stop and take-profit OCO sized by your rule, the next tap places it. The phone stays in your pocket and there is nothing to dictate: no symbols, quantities or prices are ever spoken or typed, because the server computes them from rules you set once in Telegram. Every execution also lands in your Telegram chat as a receipt with buttons, including a Panic Cancel All.
+DriftTap is an Even Realities G2 app that shows how far your exchange portfolio has drifted from the target weights you set, and lets you act on it with two taps. You glance up and see each asset's current weight against its target and one number for the worst drift. If it is outside your band, one tap asks the backend for a ticket (the exact orders, sizes and prices), and a second tap sends it to Binance Spot Testnet. A second screen does the same for protection: one tap previews a stop and take-profit OCO sized by your rule, the next tap places it. After the one-time pairing the phone stays in your pocket, and there is nothing to dictate: you never speak or type an order, because the server computes every symbol, quantity and price from rules you set once in Telegram. Input is taps and scrolls only; DriftTap has no voice input. Every execution also lands in your Telegram chat as a receipt with buttons, including a Panic Cancel All.
 
 **What it does that built-in Even AI cannot:** Built-in Even AI can only read out public market prices, whereas DriftTap connects to your real exchange balances, calculates rule-based rebalance and protective OCO tickets with hard safety caps, executes them on Binance Spot Testnet in two taps, and syncs live receipts and panic controls to Telegram.
 
@@ -60,7 +60,7 @@ Phone-side setup page (the WebView inside the Even app):
 
 1. Tap on DRIFT or GUARD. The app calls `POST /api/rebalance/preview` or `POST /api/guard/preview` with no order parameters.
 2. The server plans the orders from live balances, rounds them to the exchange's lot and tick sizes, applies the per-order cap, and stores the plan as a ticket: single use, 30 seconds, one live ticket per user. Only the ticket id and a description go back.
-3. The glasses show the ticket with a countdown. Taps are ignored for the first 1.2 s so an unread ticket cannot be confirmed by accident. Double tap discards it.
+3. The glasses show the ticket with a countdown. Taps are ignored for the first 1.2 s so an unread ticket cannot be confirmed by accident. Double tap goes back without sending; the unsent ticket simply expires on the server.
 4. Tap again. The app sends only `{ ticketId }`. The server consumes the ticket, re-reads prices, refuses if a price moved more than 0.5% since the preview, and sends the orders. A rebalance sends MARKET orders, sells first; a guard sends one SELL OCO (take-profit `LIMIT_MAKER` above, `STOP_LOSS_LIMIT` below).
 5. The response carries a receipt (fills and exchange order ids) and fresh state. The same receipt is pushed to Telegram.
 
@@ -85,13 +85,13 @@ Three main screens: DRIFT, GUARD, ORDERS.
 
 | Screen | Tap | Double tap | Scroll |
 | --- | --- | --- | --- |
-| DRIFT | Preview a rebalance ticket | Exit (system exit dialog) | Next or previous main screen |
+| DRIFT | Preview a rebalance ticket | Exit (system exit dialog) | Next or previous main screen (wraps around) |
 | GUARD | Preview a guard (OCO) ticket for the largest unprotected position | Exit | Next or previous main screen |
 | ORDERS | Open the cancel-all confirm (when orders are open) | Exit | Next or previous main screen |
 | Rebalance or guard ticket | Send the ticket (ignored for the first 1.2 s) | Back, nothing is sent | none |
 | Cancel-all or unlink confirm | Confirm (10 s window) | Back | none |
 | Receipt | Back (also returns by itself after 6 s) | Back | none |
-| Error | Preview again after `PRICE_MOVED` or `TICKET_EXPIRED`, retry after a connection error, otherwise back | Back (exit when nothing is loaded) | none |
+| Error | Preview again after `PRICE_MOVED` or `TICKET_EXPIRED`, reload when the first load failed, otherwise back | Back (exit when nothing is loaded) | none |
 | Not linked | none | Exit | none |
 
 - While a preview is loading, a double tap abandons it. A write that is already on its way cannot be recalled.
@@ -112,14 +112,14 @@ Three main screens: DRIFT, GUARD, ORDERS.
 
 | Button | Where | What it does |
 | --- | --- | --- |
-| Rebalance | Under status, receipts and alerts | Sends a rebalance preview with Confirm and Dismiss |
+| Rebalance | Under status, receipts, alerts and the `/guard` and `/cap` replies | Sends a rebalance preview with Confirm and Dismiss |
 | Guard | Same | Sends a guard preview with Confirm and Dismiss |
 | Confirm | Under a preview | Executes that ticket. Buttons are removed first, and a second press answers "Already handled or expired" |
 | Dismiss | Under a preview | Discards the ticket, nothing is sent |
-| Panic Cancel All | Under status, receipts and alerts | Cancels every open order of the account right away. Cancelling is the safe direction, so it has no second step |
+| Panic Cancel All | Same | Cancels every open order of the account right away. Cancelling is the safe direction, so it has no second step |
 | Refresh | Same | Fresh status: a status message is rewritten in place, under a receipt or alert the status comes as a new message |
 
-Defaults for a new account: targets BTC 50 / ETH 30 / USDT 20, guard stop 2% and take 4%, cap $2,000 per order, drift band 5 percentage points. The drift band has no command yet. Changing targets, guard rule or cap revokes any ticket previewed under the old values. The bot only answers in private chats.
+Defaults for a new account: targets BTC 50 / ETH 30 / USDT 20, guard stop 2% and take 4%, cap $2,000 per order, drift band 5 percentage points. The drift band has no command yet. Changing targets, guard rule or cap revokes any ticket previewed under the old values. The bot only works in a private chat; a command sent in a group gets a one-line pointer back to the private chat.
 
 ## Safety model
 
@@ -150,7 +150,7 @@ Prerequisites:
 - A Telegram account and a GitHub account (the Binance Spot Testnet signs in with GitHub)
 
 ```bash
-git clone <this repository> && cd <folder>
+git clone https://github.com/needsbuilder/drifttap.git && cd drifttap
 npm run install:all
 cp server/.env.example server/.env
 ```
@@ -159,7 +159,9 @@ Fill `server/.env`:
 
 1. **Telegram bot.** In Telegram, open `@BotFather`, send `/newbot`, choose a name and a username. Copy the token into `TELEGRAM_BOT_TOKEN` and the username into `TELEGRAM_BOT_USERNAME`. The server uses long polling, so no webhook or public URL is needed.
 2. **Binance Spot Testnet key.** Sign in at [testnet.binance.vision](https://testnet.binance.vision) with GitHub and generate an HMAC-SHA256 key. You paste it into the pairing form later. Putting it in `BINANCE_TESTNET_API_KEY` and `BINANCE_TESTNET_API_SECRET` is optional and only used by the dev scripts below.
-3. Leave `PORT=3102`. `HOST` and `DRIFTTAP_DATA_KEY` can stay empty for local use.
+3. Leave `PORT=3102`. `HOST`, `DRIFTTAP_DATA_KEY` and `DRIFTTAP_DATA_DIR` can stay empty for local use.
+
+Without a bot token the server still starts, with the bot disabled; pairing then needs the dev-pair shortcut below.
 
 Run it in three terminals:
 
@@ -174,7 +176,7 @@ Pair: send `/start` to your bot, then enter the code, key and secret on the Drif
 **Dev-pair shortcut** (skips the Telegram step; needs the two optional `BINANCE_TESTNET_*` values in `server/.env`):
 
 ```bash
-npm run dev:pair                           # prints {"token":"..."}; chat id 0, no Telegram pushes
+npm run dev:pair                           # prints {"devOnly":true,"chatId":0,"token":"..."}; chat id 0, no Telegram pushes
 npm run dev:pair -- --chat <telegram id>   # receipts and alerts go to that chat
 evenhub-simulator "http://localhost:5174/?token=<token>" --automation-port 9899
 ```
@@ -194,8 +196,8 @@ npm run typecheck
 npm test
 ```
 
-- Server: 114 tests in 5 files (decimal rounding, planner, ticket book, store and crypto, pairing limiter, HTTP routes, execution paths against a scripted exchange, Telegram commands, buttons, receipts and watcher alerts against a scripted Bot API).
-- App: 74 tests in 8 files (raster, widgets, screen layouts, PNG encoder, display driver, input mapping, store flows).
+- Server: 114 tests in 5 files (decimal rounding, planner, ticket book, store and crypto, pairing limiter, HTTP routes, execution paths against a scripted exchange, and in `server/test/telegram.test.ts` the Telegram commands, buttons, receipts, watcher alerts and polling loop against a scripted Bot API). These are unit tests: no real Telegram chat is involved.
+- App: 74 tests in 8 files (raster, widgets, screen layouts, PNG encoder, display driver, input mapping, number formatting, store flows).
 - End to end: [docs/E2E.md](docs/E2E.md) records a run against the real backend and the real Binance Spot Testnet, first over HTTP and then through the simulator, with exchange order ids for every step. `npm run e2e` (`app/scripts/e2e.mjs`) drives the simulator, checks 8 assertions (`docs/e2e/run.log`) and saves the 18 screenshots in `docs/e2e/`.
 
 What that run did not cover is listed in the same document and under Limitations.
@@ -214,15 +216,21 @@ server/
   src/telegram.ts      bot commands, inline buttons, receipts
   src/watcher.ts       background drift and guard alerts
   scripts/dev-pair.ts  dev-only pairing without Telegram
-  scripts/smoke.ts     dev smoke script against the testnet
-  test/                vitest
+  scripts/smoke.ts     dev smoke script against the testnet (read only unless --execute)
+  scripts/whatif.ts    read-only pre-flight: how many taps a rebalance would take under given rules
+  test/                vitest, with a scripted exchange and a scripted Telegram Bot API
 app/
   src/store.ts         view state machine: inputs, two-step confirm, polling, timers
   src/render/          4-bit raster, 5x7 font, widgets, screen layouts, PNG encoder
-  src/glasses/         Even Hub SDK bridge, display driver, browser canvas fallback
+  src/glasses/         Even Hub SDK bridge, event mapping, display driver, browser canvas fallback
   src/phone/           phone-side setup page
   mock/server.mjs      in-memory backend with the same routes
-  scripts/e2e.mjs      simulator run against the real backend
+  scripts/e2e.mjs      simulator run against the real backend (npm run e2e)
+  scripts/demo.mjs     paced demo driver: scrolls and taps in the simulator (npm --prefix app run demo)
+  scripts/capture.mjs  saves simulator glasses frames as PNGs, optional mp4 (npm --prefix app run capture)
+  scripts/shots.mjs    screenshots of every screen against the mock backend (npm --prefix app run shots)
+  scripts/sync-manifest.mjs  writes the app.json whitelist from deploy.config.json
+  tests/               vitest
   app.json             Even Hub manifest (network whitelist)
 docs/E2E.md            verification log
 docs/e2e/              screenshots and run log of the real run
@@ -236,12 +244,12 @@ More detail on the glasses side (display model, input handling, deploying agains
 
 - **Simulator only.** Everything was built and verified on `evenhub-simulator` 0.9.5. No real G2 hardware was used.
 - **No hosted backend.** The backend runs on your machine. The `.ehpk` from `npm run pack` is a simulator build that calls `http://localhost:3102` and whitelists only that origin, so it cannot link an account on a real phone. For a device, host `server/` behind HTTPS, set that origin in `app/deploy.config.json` and pack again.
-- **Telegram was not exercised in the last end-to-end run.** The bot started and registered its commands, but no real chat was paired in that run, so pairing code delivery, commands, buttons, receipts and alerts were not confirmed in a real chat in that run. See the Telegram section of [docs/E2E.md](docs/E2E.md) for the current state.
+- **Telegram has not been exercised with a real chat.** The bot starts and registers its commands, and every command, button, receipt and alert path is covered by unit tests against a scripted Bot API (`server/test/telegram.test.ts`). But no real chat has been paired so far, so pairing code delivery, message formatting, buttons, receipts and alerts are not yet confirmed in the Telegram app. See the Telegram section of [docs/E2E.md](docs/E2E.md).
 - **The cap applies per order, so a large drift takes several taps.** The ticket shows the estimated number of further steps. In the recorded run one tap moved the worst drift from 25.2 to about 22.4 points at the default $2,000 cap.
 - **Market sells are sized in base quantity** at the latest price, so the proceeds of one sell can pass the cap by that order's slippage. Only buys have an exchange-enforced spend limit.
-- **5 open OCOs per symbol.** The exchange limit (`MAX_NUM_ALGO_ORDERS`) means five guard taps cover about $10,000 of one asset at the default cap. Beyond that the position stays "unprotected" and the preview says so. Raise the cap (up to $5,000) or use a smaller account.
+- **5 open OCOs per symbol.** The exchange limit (`MAX_NUM_ALGO_ORDERS`, 5 for BTCUSDT on the testnet) means five guard taps cover about $10,000 of one asset at the default cap. Beyond that the position stays "unprotected" and the preview says so. Raise the cap (up to $5,000) or use a smaller account.
 - Only assets quoted in USDT are supported, and the drift band (5 points) cannot be changed from Telegram yet.
-- No voice input. All actions are taps; rules are typed once in Telegram.
+- No voice input. All actions are taps and scrolls; rules are typed once in Telegram.
 - Storage is a single JSON file and tickets live in memory, which fits one backend process and a demo, not a multi-instance deployment.
 
 ## Pre-existing code
@@ -252,11 +260,11 @@ None. All code in this repository was written during the hackathon window (after
 
 Friction we hit while building, with the workaround that is in the code today.
 
-1. **Even Hub SDK: always send `eventType` for taps, and settle single versus double tap on the host.** With a text capture container on simulator 0.9.5, a tap arrives as a `sysEvent` with no `eventType` at all (the click value is 0 and is dropped), so the app has to treat "missing" as a click (`app/src/glasses/events.ts`). Because a double tap can be preceded by a click, the app also holds every confirming tap for 320 ms before acting (`app/src/store.ts`, `armConfirmTap`). For an app where a tap sends an order, an explicit click event that the host only emits once it knows it is not a double tap would remove both workarounds.
-2. **Even Hub SDK: a full-screen image container, or a raw 4-bit frame update with dirty rectangles.** Image containers are limited in size, so the 576x208 canvas is cut into four 288x104 tiles, each encoded as a PNG in the WebView, passed over the bridge as a `number[]`, and converted to 4-bit grey by the host. The app diffs tiles itself and sends them strictly one at a time to avoid visible tearing (`app/src/glasses/display.ts`, `app/src/render/png.ts`). One full-size container that accepts packed 4-bit pixels (or binary data) plus a rectangle would make custom HUD drawing simpler and faster.
-3. **Even Hub SDK and simulator: a way to ask whether a start-up page already exists, and WebView input in the automation API.** After a WebView reload `createStartUpPageContainer` does not return success, and the app falls back to `rebuildPageContainer` on a guess (`app/src/glasses/evenPort.ts`). An idempotent create or a "current page" query would make this deterministic. Separately, the simulator automation API can tap and take glasses screenshots but cannot type into the WebView, so the phone-side pairing form could not be covered by the automated run (`docs/E2E.md`, "Other gaps").
-4. **Binance Spot Testnet: a dry-run endpoint for order lists that applies every filter, including `MAX_NUM_ALGO_ORDERS`.** A two-step ticket should only be shown if the exchange would accept it. We found no test endpoint for `POST /api/v3/orderList/oco`, so the planner re-implements `LOT_SIZE`, `PRICE_FILTER`, `NOTIONAL`, `PERCENT_PRICE_BY_SIDE` and counts open algo orders itself to predict the 5-per-symbol limit (`server/src/domain.ts`, `planGuardFor`, `openAlgoOrders`). A validate-only call for OCO, or a "remaining algo order slots" field in the account or open-orders response, would let the preview be checked by the exchange instead of by a copy of its rules.
-5. **Telegram Bot API: single-use and expiring inline buttons.** A Confirm button under a 30-second ticket stays pressable forever, and a quick double press delivers two callback queries. The bot therefore edits the message to remove the keyboard before executing, checks the ticket again on every press, and answers late presses with "Already handled or expired" (`server/src/telegram.ts`, `cxr` and `cxg` handlers). The ticket kind is also packed into the `callback_data` prefix so a confirm can be routed after the ticket is gone. A `single_use` flag and an `expires_in` on `InlineKeyboardButton`, enforced by Telegram clients, would make confirm buttons for time-limited actions safe by default.
+1. **Even Hub SDK: always send `eventType` for taps, and settle single versus double tap on the host.** `OsEventTypeList.CLICK_EVENT` is 0, and on simulator 0.9.5 with a text capture container we observed a tap arriving as a `sysEvent` with no `eventType` field at all, so the app has to treat "missing" as a click (`app/src/glasses/events.ts`). To stay safe if the first half of a double tap is reported as a click, the app also holds every confirming tap for 320 ms before acting (`app/src/store.ts`, `armConfirmTap`). For an app where a tap sends an order, an explicit click event that the host only emits once it knows it is not a double tap would remove both workarounds.
+2. **Even Hub SDK: a full-screen image container, or a raw 4-bit frame update with dirty rectangles.** An image container is limited to 288x144 (SDK 0.0.16 type definitions), so the 576x208 canvas is cut into four 288x104 tiles. Each tile is encoded as a PNG in the WebView, passed over the bridge as a `number[]`, and converted to 4-bit grey by the host. The app diffs tiles itself and sends them strictly one at a time (`app/src/glasses/display.ts`, `app/src/render/png.ts`). One full-size container that accepts packed 4-bit pixels (or binary data) plus a rectangle would make custom HUD drawing simpler and faster.
+3. **Even Hub SDK and simulator: a way to ask whether a start-up page already exists, and WebView input in the automation API.** `createStartUpPageContainer` returns only success, invalid, oversize or outOfMemory, and there is no call that reports whether the host already has a page for this app. The app therefore handles a WebView reload by guessing: when create does not return success it falls back to `rebuildPageContainer` (`app/src/glasses/evenPort.ts`). An idempotent create or a "current page" query would make this deterministic. Separately, the simulator automation API sends touchpad actions and takes glasses and WebView screenshots but has no way to type into the WebView, so the phone-side pairing form could not be covered by the automated run (`docs/E2E.md`, "Other gaps").
+4. **Binance Spot API: a test endpoint for order lists that applies every filter, including `MAX_NUM_ALGO_ORDERS`.** A two-step ticket is only worth showing if the exchange would accept it. The REST docs list `POST /api/v3/order/test` and `POST /api/v3/sor/order/test` for single orders, but we found no test call for `POST /api/v3/orderList/oco`. So the planner applies its own copy of `LOT_SIZE`, `PRICE_FILTER`, `NOTIONAL` and `PERCENT_PRICE_BY_SIDE` (against the last price) and counts open algo orders to predict the 5-per-symbol limit (`server/src/domain.ts`, `planGuardFor`, `openAlgoOrders`). A validate-only call for OCO, or a "remaining algo order slots" field in the account or open-orders response, would let the preview be checked by the exchange instead of by a copy of its rules.
+5. **Telegram Bot API: single-use and expiring inline buttons.** A Confirm button under a 30-second ticket stays pressable until the bot edits the message, and nothing stops a quick double press from producing two callback queries. The bot therefore edits the message to remove the keyboard before executing, checks the ticket again on every press, and answers late presses with "Already handled or expired" (`server/src/telegram.ts`, `cxr` and `cxg` handlers). The ticket kind is also packed into the `callback_data` prefix so a confirm can be routed after the ticket is gone. A `single_use` flag and an `expires_in` on `InlineKeyboardButton`, enforced by Telegram clients, would make confirm buttons for time-limited actions safer by default.
 
 ## License
 

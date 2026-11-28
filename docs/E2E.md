@@ -8,7 +8,7 @@ No mock was involved. Every order below is a testnet order.
 
 ```bash
 npm run install:all            # once
-npm run typecheck && npm test  # server 73 tests, app 74 tests
+npm run typecheck && npm test  # server 114 tests in 5 files, app 74 tests in 8 files
 
 # 1. backend on 127.0.0.1:3102 (reads server/.env)
 npm run start:server
@@ -57,7 +57,7 @@ curl -X POST localhost:3102/api/unpair -H "$A"
 
 | Step | Result | Evidence |
 | --- | --- | --- |
-| Typecheck and unit tests, both sides | pass | server 73/73, app 74/74 |
+| Typecheck and unit tests, both sides | pass | server 73/73, app 74/74 at the time of the run; server 114/114 (5 files), app 74/74 (8 files) after the Telegram handler tests were added |
 | `npm run build`, `npm run pack` | pass | `drifttap.ehpk` 52,088 bytes, whitelist `http://localhost:3102` only |
 | `GET /api/health` | pass | 200 |
 | No token / wrong token | pass | 401 `UNAUTHORIZED` |
@@ -77,7 +77,7 @@ curl -X POST localhost:3102/api/unpair -H "$A"
 | Unlinked glasses screen and phone form, real bot name | pass | `e2e/14`, `e2e/15` |
 | Linked session with the backend down | pass | glasses `e2e/16` (tap to retry), phone `e2e/17` (message, Retry, Unlink) |
 | `POST /api/unpair` | pass | 200, then 401 on the old token, store has 0 users and 0 sessions |
-| Telegram receipt and alert delivery | not run | see below |
+| Telegram receipt and alert delivery in a real chat | not run | see below (unit tests against a scripted Bot API only) |
 
 ## Real order ids (this run)
 
@@ -156,17 +156,21 @@ Glasses and phone:
 
 ## Telegram
 
-Not exercised in this run. The server's long poll received no updates (the stored
-offset is still 0, so nobody has sent `/start` to the bot) and no real chat id
-exists. The test user was paired with chat id 0,
+Not exercised with a real chat, in this run or since. The server's long poll
+received no updates (the stored offset is still 0, so nobody has sent `/start` to
+the bot) and no real chat id exists. The test user was paired with chat id 0,
 which sends no pushes. The server log shows `bot ready (long polling)`.
 
-Not verified end to end:
+Added after this run: `server/test/telegram.test.ts` (41 tests) drives the bot
+handlers, the receipt pushes, the watcher alerts and the polling loop against a
+scripted Bot API that also checks the HTML of every message. That covers the
+logic. It does not replace a real chat.
+
+Not verified end to end, in the Telegram app:
 - delivery and formatting of receipt and alert messages in a real chat
 - `/start` code delivery, `/status`, `/target`, `/guard`, `/cap`, `/unlink`, `/help`
 - inline buttons: Panic Cancel All, Rebalance and Guard preview with their confirm
-  buttons, including the new second-tap and "not fully executed" paths (these are
-  covered by reading the code only, there is no unit test for the bot handlers)
+  buttons, including the second-tap and "not fully executed" paths
 
 To close this gap: send `/start` to @drifttap_g2_bot, pair with the code on the
 phone page, then run one rebalance from the glasses and one from the bot buttons.
