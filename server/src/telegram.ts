@@ -24,7 +24,7 @@ interface TgMessage {
   from?: TgUser;
   text?: string;
 }
-interface TgUpdate {
+export interface TgUpdate {
   update_id: number;
   message?: TgMessage;
   callback_query?: { id: string; from: TgUser; data?: string; message?: TgMessage };
@@ -54,6 +54,9 @@ const HELP = [
   "",
   "Every write is two-step: preview, then confirm. Testnet funds only. Nothing here is investment advice.",
 ].join("\n");
+
+/** First line of every status message. Refresh uses it to tell a status message from a receipt. */
+const STATUS_TITLE = "DriftTap - Binance Spot Testnet";
 
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -97,7 +100,7 @@ export function renderStatus(state: StateResponse): string {
   );
   const { settings, portfolio } = state;
   return [
-    "<b>DriftTap</b> - Binance Spot Testnet",
+    `<b>DriftTap</b>${STATUS_TITLE.slice("DriftTap".length)}`,
     `<pre>${escapeHtml(table)}</pre>`,
     `Total ${fmtUsd(portfolio.totalUsd)}`,
     `Max drift ${portfolio.maxDriftPct.toFixed(1)} pts (${portfolio.inBand ? "in band" : "out of band"}, band ${settings.driftThresholdPct})`,
@@ -118,7 +121,8 @@ export function renderRebalancePreview(ticket: RebalanceTicket): string {
   return [
     "<b>Rebalance preview</b> (MARKET, testnet)",
     ...orders.map(escapeHtml),
-    `Max drift ${ticket.maxDriftBefore.toFixed(1)} -> ${ticket.maxDriftAfter.toFixed(1)} pts`,
+    // A bare ">" is not valid in Telegram HTML, so the arrow is written as an entity.
+    `Max drift ${ticket.maxDriftBefore.toFixed(1)} -&gt; ${ticket.maxDriftAfter.toFixed(1)} pts`,
     ...(ticket.capped ? [`About ${ticket.stepsRemaining} more step(s) after this one`] : []),
     ...ticket.notes.map(escapeHtml),
     "Confirm within 30 seconds.",
@@ -273,7 +277,7 @@ export class TelegramBot {
         ).finally(() => clearTimeout(timer));
         for (const update of updates) {
           offset = update.update_id + 1;
-          await this.#handle(update).catch((error) => {
+          await this.handleUpdate(update).catch((error) => {
             log("telegram", `handler error: ${toAppError(error).code}`);
           });
         }
@@ -286,7 +290,8 @@ export class TelegramBot {
     }
   }
 
-  async #handle(update: TgUpdate): Promise<void> {
+  /** Routes one update exactly as the polling loop does. Public so tests can drive it directly. */
+  async handleUpdate(update: TgUpdate): Promise<void> {
     if (update.message?.text && update.message.chat.type === "private") {
       await this.#onMessage(update.message);
     } else if (update.message?.text?.startsWith("/")) {
@@ -348,9 +353,15 @@ export class TelegramBot {
         const parsed = parseTargets(args);
         if (!parsed.ok) return this.send(chatId, escapeHtml(parsed.error));
         for (const asset of tradedAssets(parsed.value)) {
-          const filters = await getSymbolFilters(symbolFor(asset)).catch(() => null);
+          let filters: Awaited<ReturnType<typeof getSymbolFilters>>;
+          try {
+            filters = await getSymbolFilters(symbolFor(asset));
+          } catch {
+            // The exchange did not answer: that says nothing about the symbol.
+            return this.send(chatId, `Could not check ${escapeHtml(symbolFor(asset))} on the Spot Testnet right now. Targets unchanged, try again.`);
+          }
           if (!filters || filters.status !== "TRADING") {
-            return this.send(chatId, `${escapeHtml(symbolFor(asset))} is not tradable on the Spot Testnet.`);
+            return this.send(chatId, `${escapeHtml(symbolFor(asset))} is not tradable on the Spot Testnet. Targets unchanged.`);
           }
         }
         this.#core.updateSettings(user, (u) => {
@@ -450,7 +461,10 @@ export class TelegramBot {
         case "rf": {
           const state = await this.#core.state(user);
           await this.#answer(query.id, "Refreshed");
-          if (message) await this.#edit(message, renderStatus(state), MAIN_KEYBOARD);
+          // Only a status message is refreshed in place. On a receipt or an alert
+          // the text is a record worth keeping, so the status goes in a new message.
+          if (message?.text?.includes(STATUS_TITLE)) await this.#edit(message, renderStatus(state), MAIN_KEYBOARD);
+          else await this.send(chatId, renderStatus(state), MAIN_KEYBOARD);
           return;
         }
         default:

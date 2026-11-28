@@ -14,6 +14,8 @@
     "simulate": "evenhub-simulator http://localhost:5174 --automation-port 9899",
     "shots": "node scripts/shots.mjs",
     "e2e": "node scripts/e2e.mjs",
+    "demo": "node scripts/demo.mjs",
+    "capture": "node scripts/capture.mjs",
     "manifest": "node scripts/sync-manifest.mjs",
     "pack": "npm run manifest && npm run build && evenhub pack app.json dist -o drifttap.ehpk"
   },
