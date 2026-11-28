@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>DriftTap</title>
+    <link rel="stylesheet" href="/src/phone/style.css" />
+  </head>
+  <body>
+    <main id="app">
+      <header class="top">
+        <h1>DriftTap</h1>
+        <p class="sub">One-tap drift rebalance and position guard on Binance Spot Testnet</p>
+      </header>
+
+      <section id="setup" hidden>
+        <h2>Connect your account</h2>
+        <ol class="steps">
+          <li>
+            <span class="n">1</span>
+            <div>
+              <p>Open the bot in Telegram and send <code>/start</code>.</p>
+              <p><a id="bot-link" href="https://t.me/drifttap_g2_bot" target="_blank" rel="noopener">t.me/drifttap_g2_bot</a></p>
+            </div>
+          </li>
+          <li>
+            <span class="n">2</span>
+            <div>
+              <label for="code">Enter the 6-digit code the bot sent you</label>
+              <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
+            </div>
+          </li>
+          <li>
+            <span class="n">3</span>
+            <div>
+              <label for="api-key">Binance Spot <strong>Testnet</strong> API key</label>
+              <input id="api-key" autocomplete="off" autocapitalize="off" spellcheck="false" />
+              <label for="api-secret">API secret</label>
+              <input id="api-secret" type="password" autocomplete="off" />
+              <p class="note">
+                Create a key at testnet.binance.vision. The key and secret are sent once to the DriftTap backend
+                and are never stored on this device. Only a session token is kept here.
+              </p>
+            </div>
+          </li>
+        </ol>
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <button id="connect" type="button">Connect</button>
+      </section>
+
+      <section id="status" hidden>
+        <h2 id="status-title">Connecting...</h2>
+        <p id="status-text" class="note"></p>
+        <button id="retry" type="button">Retry</button>
+        <button id="status-unlink" type="button" class="secondary">Unlink this device</button>
+      </section>
+
+      <section id="linked" hidden>
+        <h2>Connected</h2>
+        <dl class="rows">
+          <div><dt>Telegram</dt><dd id="tg-user">-</dd><dd class="cmd"></dd></div>
+          <div><dt>Exchange</dt><dd>Binance Spot Testnet</dd><dd class="cmd"></dd></div>
+          <div><dt>Portfolio</dt><dd id="total">-</dd><dd class="cmd"><code>/status</code></dd></div>
+          <div><dt>Targets</dt><dd id="targets">-</dd><dd class="cmd"><code>/target</code></dd></div>
+          <div><dt>Guard rule</dt><dd id="guard">-</dd><dd class="cmd"><code>/guard</code></dd></div>
+          <div><dt>Order cap</dt><dd id="cap">-</dd><dd class="cmd"><code>/cap</code></dd></div>
+          <div><dt>Drift band</dt><dd id="band">-</dd><dd class="cmd"></dd></div>
+        </dl>
+        <p class="note">
+          Settings are read-only here. Change them by sending the command on the right to
+          <a id="bot-link-2" href="https://t.me/drifttap_g2_bot" target="_blank" rel="noopener">@drifttap_g2_bot</a>.
+          Every execution posts a receipt to the same chat.
+        </p>
+        <h2>On the glasses</h2>
+        <dl class="rows plain">
+          <div><dt>Tap</dt><dd>Preview, then tap again to send</dd></div>
+          <div><dt>Double tap</dt><dd>Cancel a ticket, or exit from a main screen</dd></div>
+          <div><dt>Scroll</dt><dd>Drift, Guard, Orders</dd></div>
+        </dl>
+        <button id="unlink" type="button" class="secondary">Unlink this device</button>
+      </section>
+
+      <section id="preview" hidden>
+        <h2>Glasses preview</h2>
+        <canvas width="576" height="288"></canvas>
+        <div class="keys">
+          <button type="button" class="secondary" data-input="tap">Tap</button>
+          <button type="button" class="secondary" data-input="doubleTap">Double tap</button>
+          <button type="button" class="secondary" data-input="up">Scroll up</button>
+          <button type="button" class="secondary" data-input="down">Scroll down</button>
+        </div>
+      </section>
+
+      <footer>
+        <p>Testnet only. DriftTap applies the rules you set and does not give investment advice.</p>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

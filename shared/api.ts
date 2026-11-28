@@ -12,7 +12,10 @@
  *  - Every write is two-step: a `preview` creates a short-lived, single-use
  *    ticket; `execute` only accepts that ticket id. The client never sends
  *    symbols, sides, quantities or prices.
- *  - Every single order is capped at `settings.capUsd`.
+ *  - Every single order is capped at `settings.capUsd`: MARKET buys are sent
+ *    as a quote amount (the exchange enforces the spend), MARKET sells are
+ *    sized at the latest price, and a guard OCO is sized so that its larger
+ *    leg (the take profit) stays within the cap.
  */
 
 export type Asset = string; // "BTC" | "ETH" | "USDT" ...
@@ -173,7 +176,7 @@ export interface GuardTicket {
   expiresAt: number;
   asset: Asset;
   symbol: string;
-  qty: number; // rounded to LOT_SIZE; qty * refPrice <= capUsd
+  qty: number; // rounded to LOT_SIZE; qty * takePrice <= capUsd (so qty * refPrice <= capUsd too)
   refPrice: number;
   stopPrice: number; // trigger
   stopLimitPrice: number; // limit placed once triggered
@@ -196,7 +199,8 @@ export interface ExecuteResponse {
   state: StateResponse; // fresh state after the write
 }
 
-/* POST /api/orders/cancel-all  (no body): cancels every open order on tracked symbols */
+/* POST /api/orders/cancel-all  (no body): cancels every open order of the account
+ * (tracked symbols and any symbol a later /target removed) */
 export interface CancelAllResponse {
   receipt: Receipt;
   cancelled: number;

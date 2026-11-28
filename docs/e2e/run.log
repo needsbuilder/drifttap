@@ -1,0 +1,8 @@
+OK   start: no open orders (0)
+OK   start: portfolio out of band (max drift 25.18)
+OK   rebalance receipt ["SOLD 0.03361 BTC @ 59,505 = $1,999.98","BOUGHT 1.2102 ETH @ 1,649 = $1,995.79"] orderIds 18739839, 12937403
+OK   guard receipt ["GUARD 0.03232 BTC: stop 58,310 / take 61,880","OCO #638938 placed (-2% / +4%)"] orderIds 18739889, 18739890 orderListId 638938
+OK   guard: protectedQty 0.03232 BTC in state
+OK   cancel-all receipt ["CANCELLED 2 open orders","CANCELLED 2 on BTCUSDT"] orderIds 18739889, 18739890, open orders now 0
+OK   root double tap called shutDownPageContainer(1)
+OK   console errors: 0
