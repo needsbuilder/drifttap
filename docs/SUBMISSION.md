@@ -16,7 +16,7 @@ Built-in Even AI can only read out public market prices, whereas DriftTap connec
 
 **Tracks.** Main: 03 Exchanges & Stocks (Binance Spot Testnet). Also: Best Telegram Integration.
 
-**Status.** Built and verified on the Even Hub simulator against the real Binance Spot Testnet, with exchange order ids recorded in `docs/E2E.md`. No G2 hardware was used. The Telegram bot is covered by unit tests against a scripted Bot API and has not yet been run in a real chat.
+**Status.** Built and verified on the Even Hub simulator against the real Binance Spot Testnet, with exchange order ids recorded in `docs/E2E.md`. No G2 hardware was used. Telegram pairing and receipts were run with a real chat; every bot command and button is also covered by unit tests against a scripted Bot API.
 
 **Repository.** https://github.com/needsbuilder/drifttap
 

@@ -227,12 +227,14 @@ app/
   mock/server.mjs      in-memory backend with the same routes
   scripts/e2e.mjs      simulator run against the real backend (npm run e2e)
   scripts/demo.mjs     paced demo driver: scrolls and taps in the simulator (npm --prefix app run demo)
+  scripts/keys.mjs     keyboard remote: Space tap, d double tap, arrows scroll (npm --prefix app run keys)
   scripts/capture.mjs  saves simulator glasses frames as PNGs, optional mp4 (npm --prefix app run capture)
   scripts/shots.mjs    screenshots of every screen against the mock backend (npm --prefix app run shots)
   scripts/sync-manifest.mjs  writes the app.json whitelist from deploy.config.json
   tests/               vitest
   app.json             Even Hub manifest (network whitelist)
 docs/E2E.md            verification log
+docs/DEMO.md           demo video runbook
 docs/e2e/              screenshots and run log of the real run
 docs/screens/          older screenshots from the mock backend
 docs/SUBMISSION.md     short project description
@@ -244,7 +246,7 @@ More detail on the glasses side (display model, input handling, deploying agains
 
 - **Simulator only.** Everything was built and verified on `evenhub-simulator` 0.9.5. No real G2 hardware was used.
 - **No hosted backend.** The backend runs on your machine. The `.ehpk` from `npm run pack` is a simulator build that calls `http://localhost:3102` and whitelists only that origin, so it cannot link an account on a real phone. For a device, host `server/` behind HTTPS, set that origin in `app/deploy.config.json` and pack again.
-- **Telegram has not been exercised with a real chat.** The bot starts and registers its commands, and every command, button, receipt and alert path is covered by unit tests against a scripted Bot API (`server/test/telegram.test.ts`). But no real chat has been paired so far, so pairing code delivery, message formatting, buttons, receipts and alerts are not yet confirmed in the Telegram app. See the Telegram section of [docs/E2E.md](docs/E2E.md).
+- **Telegram buttons were not pressed by hand yet.** A real chat has sent `/start`, received a pairing code, been paired, and received receipts for real testnet executions (ids in [docs/E2E.md](docs/E2E.md)). The inline buttons (Rebalance or Guard with Confirm, Panic Cancel All, Refresh) are covered by unit tests against a scripted Bot API (`server/test/telegram.test.ts`) but were not pressed in the Telegram app before this commit.
 - **The cap applies per order, so a large drift takes several taps.** The ticket shows the estimated number of further steps. In the recorded run one tap moved the worst drift from 25.2 to about 22.4 points at the default $2,000 cap.
 - **Market sells are sized in base quantity** at the latest price, so the proceeds of one sell can pass the cap by that order's slippage. Only buys have an exchange-enforced spend limit.
 - **5 open OCOs per symbol.** The exchange limit (`MAX_NUM_ALGO_ORDERS`, 5 for BTCUSDT on the testnet) means five guard taps cover about $10,000 of one asset at the default cap. Beyond that the position stays "unprotected" and the preview says so. Raise the cap (up to $5,000) or use a smaller account.

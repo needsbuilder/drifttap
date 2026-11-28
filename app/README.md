@@ -31,6 +31,7 @@ npm run simulate    # evenhub-simulator http://localhost:5174 --automation-port 
 | `npm run shots` | drive every screen through the simulator and save `../docs/screens/*.png` |
 | `npm run e2e` | drive the simulator against the real backend and save `../docs/e2e/*.png` (places real testnet orders, needs `DRIFTTAP_TOKEN`) |
 | `npm run demo` | paced demo driver: scrolls and taps in the simulator with pauses for recording (places real testnet orders, needs `DRIFTTAP_TOKEN`; options in the header of `scripts/demo.mjs`) |
+| `npm run keys` | keyboard remote for the simulator: Space tap, `d` double tap, arrows scroll, `m` menu; no token needed |
 | `npm run capture -- <dir>` | save the simulator glasses framebuffer as numbered PNGs, optionally an mp4 through ffmpeg (options in the header of `scripts/capture.mjs`) |
 | `npm run manifest` | write the `app.json` network whitelist from `deploy.config.json` |
 

@@ -17,7 +17,8 @@
     "demo": "node scripts/demo.mjs",
     "capture": "node scripts/capture.mjs",
     "manifest": "node scripts/sync-manifest.mjs",
-    "pack": "npm run manifest && npm run build && evenhub pack app.json dist -o drifttap.ehpk"
+    "pack": "npm run manifest && npm run build && evenhub pack app.json dist -o drifttap.ehpk",
+    "keys": "node scripts/keys.mjs"
   },
   "dependencies": {
     "@evenrealities/even_hub_sdk": "0.0.16"

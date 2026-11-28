@@ -77,7 +77,7 @@ curl -X POST localhost:3102/api/unpair -H "$A"
 | Unlinked glasses screen and phone form, real bot name | pass | `e2e/14`, `e2e/15` |
 | Linked session with the backend down | pass | glasses `e2e/16` (tap to retry), phone `e2e/17` (message, Retry, Unlink) |
 | `POST /api/unpair` | pass | 200, then 401 on the old token, store has 0 users and 0 sessions |
-| Telegram receipt and alert delivery in a real chat | not run | see below (unit tests against a scripted Bot API only) |
+| Telegram `/start`, pairing and receipt delivery in a real chat | pass (after the main run) | see "Telegram" below; inline buttons pressed by hand not yet confirmed |
 
 ## Real order ids (this run)
 
@@ -156,30 +156,43 @@ Glasses and phone:
 
 ## Telegram
 
-Not exercised with a real chat, in this run or since. The server's long poll
-received no updates (the stored offset is still 0, so nobody has sent `/start` to
-the bot) and no real chat id exists. The test user was paired with chat id 0,
-which sends no pushes. The server log shows `bot ready (long polling)`.
+### Real chat, 2026-11-29 (after the main run)
 
-Added after this run: `server/test/telegram.test.ts` (41 tests) drives the bot
-handlers, the receipt pushes, the watcher alerts and the polling loop against a
-scripted Bot API that also checks the HTML of every message. That covers the
-logic. It does not replace a real chat.
+- `/start` sent from a real Telegram account to `@drifttap_g2_bot`. The bot issued
+  a 6-digit pairing code bound to that chat (`server/data/store.json`, `pairCodes`).
+- `POST /api/pair` with that code and the testnet key returned a session for the
+  real Telegram user (username and first name taken from the `/start` update).
+- With that session, from the glasses path (`source: GLASSES`):
+  - rebalance: SOLD 0.03371 BTC = $1,999.97, BOUGHT 1.2126 ETH = $1,995.81, ids 18749311 and 12943187
+  - guard: OCO #639284 on 0.03241 BTC, orders 18749341 and 18749342
+- `app/scripts/demo.mjs --auto` through the simulator with the same chat linked:
+  - rebalance ids 18749473 and 12943273, second tap to receipt 0.7 s
+  - guard OCO #639294, orders 18749573 and 18749574, second tap to receipt 0.7 s
+- Every receipt was pushed to the real chat: the server logs every failed
+  `sendMessage` (`server/src/telegram.ts`, `send`), and the log has none.
+- Phone page form: opened `http://localhost:5174/?token=` (the same page and
+  origin the simulator loads), entered a fresh code plus the testnet key and secret,
+  pressed Connect. The page switched to "Connected" with the live portfolio total
+  and stored only the session token. The simulator was then started with that
+  token and showed the DRIFT screen with live data.
 
-Not verified end to end, in the Telegram app:
-- delivery and formatting of receipt and alert messages in a real chat
-- `/start` code delivery, `/status`, `/target`, `/guard`, `/cap`, `/unlink`, `/help`
-- inline buttons: Panic Cancel All, Rebalance and Guard preview with their confirm
-  buttons, including the second-tap and "not fully executed" paths
+Still not confirmed by looking at the Telegram app itself: how the receipt and
+alert messages render, and pressing the inline buttons (Rebalance or Guard with
+Confirm, Panic Cancel All, Refresh) by hand. Those paths are covered by
+`server/test/telegram.test.ts` (41 tests against a scripted Bot API that also
+validates the HTML of every message).
 
-To close this gap: send `/start` to @drifttap_g2_bot, pair with the code on the
-phone page, then run one rebalance from the glasses and one from the bot buttons.
+### Main run
+
+The bot started and registered its commands; no chat was linked during that run
+(the test user had chat id 0, which sends no pushes).
 
 ## Other gaps
 
-- The phone pairing form was not submitted inside the simulator WebView against the
-  real backend (the automation API has no WebView input). The same `POST /api/pair`
-  path is covered by unit tests and was exercised with curl in the earlier run.
+- The phone pairing form was submitted in a browser on the same origin the
+  simulator loads (see "Telegram"), not by typing inside the simulator WebView: the
+  automation API has no WebView text input, and the WebView ignores accessibility
+  value changes. A person can type there normally.
 - Not forced against the live exchange, covered by unit tests with a scripted
   exchange (`server/test/core.test.ts`): unfilled and partial fills, and request
   timeouts with and without a successful lookup. `PRICE_MOVED` and natural ticket
