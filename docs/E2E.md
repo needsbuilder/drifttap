@@ -187,9 +187,23 @@ Inline buttons and commands, pressed by hand in the Telegram app (2026-11-29):
   18749574), and in the demo take "CANCELLED 2" (18755386, 18755387).
 - Watcher drift alerts arrived on their own after rule changes (05:18 and 05:20 KST).
 
-Demo take (`docs/DEMO.md`): on-camera pairing through the phone page in the
-simulator, then rebalance from the glasses (ids 18755349, 12946991), guard OCO
-#639551 (orders 18755386, 18755387), rule changes from Telegram, and Panic Cancel All.
+Demo take 2, the submitted video (`docs/DEMO.md`), 2026-11-29 15:11 to 15:16 KST:
+
+- on-camera pairing: `/start` in the real chat, then the code, the testnet key and
+  the secret pasted into the phone page inside the simulator with real mouse and
+  keyboard input, Connect
+- rebalance from the glasses at the default $2,000 cap: SOLD 0.03361 BTC = $1,999.86,
+  BOUGHT 1.2087 ETH = $1,995.65, ids 18875833 and 13009721 (max drift 7.0 to 4.2)
+- guard OCO #643724 on 0.03231 BTC, orders 18875928 and 18875929 (CAPPED BY ORDER CAP)
+- `/target BTC 48 ETH 32 USDT 20`, then the watcher's drift alert (6.2 pts)
+- Rebalance under that alert, Confirm in Telegram: REBALANCE via TELEGRAM, SOLD
+  0.0336 BTC = $2,000.00, BOUGHT 1.2083 ETH = $1,995.76, ids 18876322 and 13010058
+  (6.2 to 3.4)
+- Panic Cancel All: CANCELLED 2 (18875928, 18875929)
+
+Demo take 1 (v0.1.0 video): rebalance from the glasses (ids 18755349, 12946991),
+guard OCO #639551 (orders 18755386, 18755387), rule changes from Telegram, and Panic
+Cancel All.
 
 Guard preview followed by Dismiss was not pressed by hand; it is covered by
 `server/test/telegram.test.ts`.
@@ -201,10 +215,10 @@ The bot started and registered its commands; no chat was linked during that run
 
 ## Other gaps
 
-- The phone pairing form was submitted in a browser on the same origin the
-  simulator loads (see "Telegram"), not by typing inside the simulator WebView: the
-  automation API has no WebView text input, and the WebView ignores accessibility
-  value changes. A person can type there normally.
+- The simulator automation API has no WebView text input, and the WebView ignores
+  accessibility value changes, so scripted runs submit the phone pairing form in a
+  browser on the same origin. In both demo takes the form inside the simulator was
+  filled with real mouse clicks and paste.
 - Not forced against the live exchange, covered by unit tests with a scripted
   exchange (`server/test/core.test.ts`): unfilled and partial fills, and request
   timeouts with and without a successful lookup. `PRICE_MOVED` and natural ticket
@@ -215,8 +229,8 @@ The bot started and registered its commands; no chat was linked during that run
   pass the cap by the slippage of that one order. Only buys have an exchange-enforced limit.
 - Binance allows 5 open OCOs per symbol. At the default $2,000 cap that covers about
   $10,000 of one asset; this account holds about $51,000 of BTC, so BTC stays
-  "unprotected" after five guard taps. For the demo, raise the cap with `/cap 5000`
-  or use a smaller account.
+  "unprotected" after five guard taps. To protect more of one asset, raise the cap
+  (up to `/cap 5000`) or use a smaller account.
 - The packed `.ehpk` is a simulator build (`http://localhost:3102`). No HTTPS
   backend is deployed, so it cannot link an account on a real phone.
 - Real G2 hardware was not used.

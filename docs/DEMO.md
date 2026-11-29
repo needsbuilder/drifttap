@@ -2,18 +2,20 @@
 
 ## How the submitted video was made
 
-The video in the v0.1.0 release is one live take, recorded on 2026-11-29 KST. Three
-sources were captured at the same time with timestamps: the glasses framebuffer and
-the phone page through the simulator automation API, and the Telegram desktop window
-with `screencapture -l`. The take was then cut and composed into 1920x1080; parts
-where the clock had to run (glasses polling, the watcher interval) are sped up, and
-the video says so on screen ("Sped up 1.8x"). The API key field is blurred; the
-secret field is masked by the page itself. The voiceover is AI generated with
-ElevenLabs (`eleven_v4`). Every order, receipt and alert in it is real testnet
-activity (ids in `docs/E2E.md`).
+The video in the v0.1.1 release is one live take ("take 2"), recorded on
+2026-11-29 KST; an earlier take is in v0.1.0. Three sources were captured at the
+same time with timestamps: the glasses framebuffer and the phone page through the
+simulator automation API, and the Telegram desktop window with `screencapture -l`.
+The take was then cut and composed into 1920x1080 (`demo/edit.py`); parts where the
+clock had to run (setup, glasses polling, the watcher interval) are sped up, and the
+video says so on screen ("Sped up 1.6x"). The API key field is blurred; the secret
+field is masked by the page itself. In the connect shot the page shows "Paste both
+the testnet API key and the secret.": the first paste of the key did not land, the
+form said so, and the take went on. The voiceover is AI generated with ElevenLabs
+(`eleven_v4`). Every order, receipt and alert in it is real testnet activity (ids in
+`docs/E2E.md`).
 
-
-Submitted video: 2:06 (hard limit 3:00). Everything on screen is live: the Even Hub
+Submitted video: 2:14 (hard limit 3:00). Everything on screen is live: the Even Hub
 simulator, the real backend, the real Binance Spot Testnet and a real Telegram chat.
 AI voiceover is fine; the run itself must be real.
 
@@ -21,10 +23,10 @@ Organiser checklist and where each item is covered:
 
 | Requirement | Shot |
 | --- | --- |
-| One everyday moment, start to finish | 1, then 4 to 8 |
-| Live run with real data in the simulator | 4 to 8 |
-| Account connection shown step by step | 3 |
-| What it does that built-in Even AI cannot, in one sentence | 2 |
+| One everyday moment, start to finish | 01, then 04 to 09 |
+| Live run with real data in the simulator | 04 to 08 |
+| Account connection shown step by step | 03 |
+| What it does that built-in Even AI cannot, in one sentence | 02 |
 
 ## Screen layout to record
 
@@ -58,36 +60,37 @@ at the same time: it saves the glasses framebuffer at 10 fps and writes a 2x mp4
    npm run dev:app
    ```
 
-2. The Telegram chat you record must already be linked once.
-   Do **not** send `/unlink` before a take: unlinking deletes the user and resets
-   the rules to defaults. Pairing again from the same chat keeps the rules.
-
-3. Set the demo rules in Telegram:
+2. Shape the starting portfolio from the linked Telegram chat, using the product
+   itself:
 
    ```
-   /target BTC 50 ETH 30 USDT 20
-   /guard 2 4
+   /target BTC 57 ETH 24 USDT 19
    /cap 5000
    ```
 
-   Why `/cap 5000`: with the default $2,000 cap the demo account needed several
-   taps to get back in band. At $5,000 one tap does it (in the submitted take: max
-   drift 8.2 pts before, 1.2 pts after, band 5). The cap is still a
-   hard per-order limit, which the ticket shows.
+   then **Rebalance** and **Confirm** (repeat until the bot says the portfolio is in
+   band). Measured against the default 50/30/20 this leaves BTC about 7 points over
+   and ETH about 6 under, and one tap at the default $2,000 cap brings it back in
+   band (in the submitted take: max drift 7.0 before, 4.2 after, band 5).
 
-4. Press **Panic Cancel All** in Telegram so the ORDERS screen starts empty.
+3. Press **Panic Cancel All** so the ORDERS screen starts empty.
 
-5. Check the starting point (read only, places nothing):
+4. Optional check while the chat is still linked (read only, places nothing):
 
    ```bash
-   cd server && DRIFTTAP_TOKEN=<any live session of that chat> npx tsx scripts/whatif.ts
+   cd server && DRIFTTAP_TOKEN=<any live session of that chat> npx tsx scripts/whatif.ts --target "BTC 50 ETH 30 USDT 20" --cap 2000
    ```
 
-   You want "Taps 1 (ends in band)" and a max drift above 8. If the portfolio is
-   already in band, run the reset below first. (Without a CLI token, look at the
-   DRIFT screen: it must say REBALANCE READY with a drift above 8.)
+   You want "Taps 1 (ends in band)" and a max drift between 5 and about 7.5.
 
-6. Start the simulator **without** a session so it opens on the connect screen:
+5. Send `/unlink`. The take starts with pairing, and a new pairing starts from the
+   default rules: targets 50/30/20, guard -2% / +4%, cap $2,000 per order. Those are
+   the rules the take uses, so nothing has to be set off camera.
+
+6. Switch the Telegram app to English for the take (open `tg://setlanguage?lang=en`
+   and press Apply), and back afterwards.
+
+7. Start the simulator **without** a session so it opens on the connect screen:
 
    ```bash
    evenhub-simulator "http://localhost:5174/?token=" --automation-port 9899
@@ -95,40 +98,35 @@ at the same time: it saves the glasses framebuffer at 10 fps and writes a 2x mp4
 
    Then `npm --prefix app run keys` in another terminal.
 
-7. Have the Binance Spot Testnet API key and secret ready to paste from your
-   password manager. Do not show them on screen: paste into the fields,
-   which mask the secret, and keep the key field out of the zoomed crop.
+8. Have the Binance Spot Testnet API key and secret ready to paste from your
+   password manager. The secret field masks its value; the key field does not, so
+   blur it in the edit or keep it out of the crop.
 
-## Shots (as in the submitted video, 2:06)
+## Shots (as in the submitted video, 2:14)
 
 | # | Time | On screen | Voiceover |
 | --- | --- | --- | --- |
-| 01 | 0:00 | Cold open: the DRIFT screen alone, live account data, REBALANCE READY at 8.2 points | "I keep a simple rule for my crypto. Half Bitcoin, thirty percent Ether, twenty percent cash. Then the market moves while I'm away from my desk." |
-| 02 | 0:10 | The same live glasses view with the Even AI sentence | "Built-in Even AI can only read out public market prices, whereas DriftTap connects to your real exchange balances, calculates rule-based rebalance and protective OCO tickets with hard safety caps, executes them on Binance Spot Testnet in two taps, and syncs live receipts and panic controls to Telegram." |
-| 03 | 0:30 | Telegram /start gives a pairing code; on the phone page in the simulator the code, the testnet key (blurred) and the secret (masked) are entered; Connect; the glasses switch from the connect screen to DRIFT (sped up 1.6x) | "Setup takes a minute. I send start to the DriftTap bot and get a pairing code. On the phone page, I enter the code and a Binance testnet key. The key goes to the backend once, and never lives on the glasses. Now the glasses are linked." |
-| 04 | 0:46 | DRIFT glance; on-screen note that /cap 5000 was sent right after linking | "One glance. Bitcoin is well above its fifty percent target, and Ether is below. This is real balance data from my exchange account." |
-| 05 | 0:55 | Tap: rebalance ticket (SELL BTC, BUY ETH, cap $5,000 per order, 8.2 to 1.2 points); tap again: receipt; the Telegram receipt arrives | "One tap builds the ticket on the server. Exact sizes, rounded to the exchange's lot rules, and every order under my cap. Nothing is sent yet. A second tap sends it. Filled on Binance testnet, and the receipt is already in Telegram." |
-| 06 | 1:11 | Scroll to GUARD; tap: OCO ticket (stop -2%, take +4%); tap again: OCO placed; Telegram receipt | "Next screen: positions without a protective order. One tap prepares a stop-loss and take-profit pair from my rule, minus two and plus four percent. The second tap places it on the exchange." |
-| 07a | 1:25 | Telegram /target BTC 45 ETH 35 USDT 20; the glasses show REBALANCE READY again; the watcher's drift alert arrives in Telegram (sped up 1.9x) | "Rules live in Telegram. When I change my targets, the glasses update by themselves. The backend keeps watching, even with the app closed, and alerts me in Telegram." |
-| 07b | 1:37 | Telegram /guard 3 6; the GUARD rule line changes to -3% / +6% (sped up 2.5x) | "I widen the guard to three and six percent, and the guard screen follows." |
-| 08 | 1:44 | Scroll to ORDERS (one OCO open); Panic Cancel All in Telegram; the ORDERS screen empties (sped up 2.4x) | "And if anything feels wrong, one button in Telegram cancels every open order on the account." |
-| 09 | 1:53 | Back to DRIFT, then the end card with the repository URL | "DriftTap. Glance, tap, tap. Testnet only, hard caps, single-use tickets, and no predictions. It only applies the rules you set." |
+| 01 | 0:00 | Cold open: the DRIFT screen alone, live account data, REBALANCE READY at 7.0 points | "I keep a simple rule for my crypto. Half Bitcoin, thirty percent Ether, twenty percent cash. Then the market moves while I'm away from my desk." |
+| 02 | 0:10 | The same live glasses view with the Even AI sentence | "Built-in Even AI can only read out public market prices, whereas DriftTap connects to your own exchange account, calculates rule-based rebalance and protective OCO tickets with hard safety caps, executes them on Binance Spot Testnet in two taps, and syncs live receipts and panic controls to Telegram." |
+| 03 | 0:29 | Telegram /start gives a pairing code; on the phone page in the simulator the code, the testnet key (blurred) and the secret (masked) are pasted; Connect; the glasses switch from the connect screen to DRIFT (sped up 1.6x) | "Setup takes a minute. I send start to the DriftTap bot and get a pairing code. On the phone page, I enter the code and a Binance testnet key. The key goes to the backend once, and never lives on the glasses. Now the glasses are linked." |
+| 04 | 0:45 | DRIFT glance with the default rules | "One glance. Bitcoin is well above its fifty percent target, and Ether is below. This is live balance data from my testnet account." |
+| 05 | 0:55 | Tap: rebalance ticket (SELL BTC, BUY ETH, $2,000 per order, 7.0 to 4.2 points, LAST STEP); tap again: receipt; the Telegram receipt arrives; DRIFT shows IN BAND | "One tap builds the ticket on the server. Exact sizes, rounded to the exchange's lot rules, and no order above my two thousand dollar cap. Nothing is sent yet. A second tap sends it. Filled on Binance testnet, back in band, and the receipt is already in Telegram." |
+| 06 | 1:13 | Scroll to GUARD; tap: OCO ticket (stop -2%, take +4%, CAPPED BY ORDER CAP); tap again: OCO placed; Telegram receipt | "Next screen: positions without a protective order. One tap prepares a stop-loss and take-profit pair from my rule, minus two and plus four percent, sized under the same cap. The second tap places it on the exchange." |
+| 07a | 1:28 | Telegram /target BTC 48 ETH 32 USDT 20; the glasses show REBALANCE READY at 6.2; the watcher's drift alert arrives in Telegram | "Rules live in Telegram. When I change my targets, the glasses update by themselves. The backend keeps watching, even with the app closed, and alerts me in Telegram." |
+| 07t | 1:40 | Rebalance under the alert: Telegram preview (6.2 to 3.4 points, capped at $2,000); Confirm; receipt; the glasses show IN BAND (sped up 1.4x) | "Away from the glasses, Telegram runs the same two steps. Rebalance shows the exact orders, Confirm sends them, and the glasses are back in band." |
+| 08 | 1:52 | Scroll to ORDERS (one OCO open); Panic Cancel All in Telegram; the ORDERS screen empties (sped up 1.7x) | "And if anything feels wrong, one button in Telegram cancels every open order on the account." |
+| 09 | 2:01 | Back to DRIFT, then the end card with the repository URL | "DriftTap. Glance, tap, tap. Testnet only, hard caps, single-use tickets, and no predictions. It only applies the rules you set." |
 
 The voiceover files are generated from `demo/vo/lines.json`; `demo/edit.py` maps each shot to time ranges of the take.
 
 ## Reset between takes
 
-After a take the portfolio is in band and holds an OCO. To get back to the
-starting point (BTC heavy, drift above 8) using the product itself:
-
-1. Telegram: **Panic Cancel All**.
-2. Telegram: `/target BTC 62 ETH 24 USDT 14`, then **Rebalance**, then **Confirm**
-   (repeat Rebalance and Confirm until the bot says the portfolio is in band).
-3. Telegram: `/target BTC 50 ETH 30 USDT 20` and `/guard 2 4`.
-4. Close the simulator (quit the "Glasses Display" app window, or kill the
-   `sim-darwin-arm64/bin/evenhub-simulator` process: killing only the `node`
-   wrapper leaves the simulator holding port 9899) and start it again with
-   `?token=` as in pre-flight step 6.
+After a take the portfolio is in band and the chat is linked with the take's rules.
+Pair the phone page again if needed, then repeat pre-flight steps 2 to 5 (shape,
+Panic Cancel All, `/unlink`). Close the simulator (quit the "Glasses Display" app
+window, or kill the `sim-darwin-arm64/bin/evenhub-simulator` process: killing only
+the `node` wrapper leaves the simulator holding port 9899) and start it again with
+`?token=` as in pre-flight step 7.
 
 ## Scripted alternative
 

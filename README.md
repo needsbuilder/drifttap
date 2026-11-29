@@ -4,7 +4,7 @@ DriftTap is an Even Realities G2 app that shows how far your exchange portfolio 
 
 **Demo video (2:06):** [YouTube](https://youtu.be/GywB31VtNkY), or [the mp4 file](https://cdn.jsdelivr.net/gh/needsbuilder/drifttap@e9a22e1/docs/media/drifttap-demo.mp4) (also in the [v0.1.0 release](https://github.com/needsbuilder/drifttap/releases/tag/v0.1.0)), a live take on the simulator with the real Binance Spot Testnet and a real Telegram chat. Runbook: [docs/DEMO.md](docs/DEMO.md). The release also carries `drifttap.ehpk` (a simulator build that talks to a backend on `http://localhost:3102`; see `app/README.md` to point it at a hosted HTTPS backend).
 
-**What it does that built-in Even AI cannot:** Built-in Even AI can only read out public market prices, whereas DriftTap connects to your real exchange balances, calculates rule-based rebalance and protective OCO tickets with hard safety caps, executes them on Binance Spot Testnet in two taps, and syncs live receipts and panic controls to Telegram.
+**What it does that built-in Even AI cannot:** Built-in Even AI can only read out public market prices, whereas DriftTap connects to your own exchange account, calculates rule-based rebalance and protective OCO tickets with hard safety caps, executes them on Binance Spot Testnet in two taps, and syncs live receipts and panic controls to Telegram.
 
 ## Tracks
 

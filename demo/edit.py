@@ -1,4 +1,4 @@
-"""Compose the DriftTap demo video from take1 frame captures and the ElevenLabs voiceover.
+"""Compose the DriftTap demo video from take2 frame captures and the ElevenLabs voiceover.
 
 python3 demo/edit.py [--preview SECONDS]   (run from the repo root)
 Writes demo/out/drifttap-demo.mp4 (1920x1080, 30 fps).
@@ -7,7 +7,7 @@ import bisect, json, os, subprocess, sys, textwrap
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-TAKE = os.path.join(ROOT, "raw", "take1")
+TAKE = os.path.join(ROOT, "raw", "take2")
 OUT = os.path.join(ROOT, "out")
 os.makedirs(OUT, exist_ok=True)
 W, H, FPS = 1920, 1080, 30
@@ -63,18 +63,17 @@ def vo_len(k):
 
 # Shots: (vo id, layout, [(src_start_ms, src_end_ms), ...], extra seconds after the voice)
 SHOTS = [
-    ("01", "hook", [(186500, 195500)], 0.6),
-    ("02", "statement", [(195500, 209000)], 1.0),
-    ("03", "connect", [(49000, 55500), (149300, 153200), (171800, 186500)], 1.0),
-    ("04", "live", [(209500, 217900)], 0.6),
-    ("05", "live", [(217900, 234500)], 1.2),
-    ("06", "live", [(246500, 262500)], 1.0),
-    ("07a", "live", [(296800, 314500), (331200, 336200)], 1.5),
-    ("07b", "live", [(338600, 356500)], 2.5),
-    ("08", "live", [(375000, 396800)], 3.0),
-    ("09", "end", [(406500, 416500)], 2.5),
+    ("01", "hook", [(94000, 103000)], 0.6),
+    ("02", "statement", [(103000, 114500)], 1.0),
+    ("03", "connect", [(7500, 17500), (25500, 28500), (72500, 75000), (83300, 86000), (92300, 99500)], 1.0),
+    ("04", "live", [(114500, 121900)], 0.6),
+    ("05", "live", [(121900, 138000)], 1.2),
+    ("06", "live", [(153000, 170000)], 1.0),
+    ("07a", "live", [(196500, 205500), (236500, 242500)], 1.5),
+    ("07t", "live", [(254000, 261000), (266000, 275500)], 2.0),
+    ("08", "live", [(297000, 301000), (323000, 334000)], 3.0),
+    ("09", "end", [(346500, 357000)], 2.5),
 ]
-
 
 def build_timeline():
     tl, t = [], 0.0
@@ -118,7 +117,7 @@ def tg_panel(t, w):
 
 def phone_panel(t, w):
     im = WV.at(t).copy()
-    if t < 176450:  # the API key field shows plain text until the page switches to Connected: blur it
+    if t < 92900:  # the API key field shows plain text until the page switches to Connected: blur it
         box = (60, 402, 560, 456)
         im.paste(im.crop(box).filter(ImageFilter.GaussianBlur(9)), box[:2])
     return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
@@ -188,9 +187,6 @@ def frame(shot, local):
     label(d, (956, 130), "Telegram")
     boxed(c, tg_panel(st, 904), (956, 166))
     subtitles(d, VO_TEXT[shot["vid"]], 790)
-    if shot["vid"] == "04":
-        note = "Cut: right after linking, /cap 5000 was sent in Telegram (visible above)."
-        d.text((60, 1010), note, font=F_NOTE, fill=GREY)
     if lay == "end" and local > shot["dur"] - 5.5:
         a = min(1.0, (local - (shot["dur"] - 5.5)) / 0.6)
         over = Image.new("RGB", (W, H), BG)
@@ -241,7 +237,7 @@ def main():
     mix = "".join(f"[a{k}]" for k in range(len(tl))) + f"amix=inputs={len(tl)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad[aout]"
     final = os.path.join(OUT, "drifttap-demo.mp4")
     subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-i", video, *inputs, "-filter_complex", ";".join(filters) + ";" + mix,
-                           "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{n / FPS:.3f}", final])
+                           "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-b:a", "192k", "-t", f"{n / FPS:.3f}", final])
     print("wrote", final)
 
 
